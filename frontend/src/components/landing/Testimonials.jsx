@@ -65,8 +65,7 @@ export default function Testimonials() {
           <blockquote
             data-testid={`testimonial-quote-${index}`}
             key={index}
-            className="font-display text-2xl md:text-3xl leading-snug italic text-white/95 max-w-3xl mx-auto"
-            style={{ animation: "fadein 0.7s ease" }}
+            className="font-display text-2xl md:text-3xl leading-snug italic text-white/95 max-w-3xl mx-auto fade-in"
           >
             “{t.quote}”
           </blockquote>

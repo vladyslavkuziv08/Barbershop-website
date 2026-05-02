@@ -1,5 +1,7 @@
 const ABOUT_IMG =
-  "https://images.unsplash.com/photo-1547648946-2b1fd7eab923?crop=entropy&cs=srgb&fm=jpg&q=85";
+  "https://images.unsplash.com/photo-1547648946-2b1fd7eab923?auto=format&fit=crop&w=900&q=75";
+const ABOUT_IMG_SM =
+  "https://images.unsplash.com/photo-1547648946-2b1fd7eab923?auto=format&fit=crop&w=500&q=70";
 
 export default function About() {
   return (
@@ -14,8 +16,11 @@ export default function About() {
             <div className="relative overflow-hidden">
               <img
                 src={ABOUT_IMG}
+                srcSet={`${ABOUT_IMG_SM} 500w, ${ABOUT_IMG} 900w`}
+                sizes="(max-width: 768px) 100vw, 50vw"
                 alt="Master barber carefully detailing a client's hair"
                 loading="lazy"
+                decoding="async"
                 className="w-full h-[520px] md:h-[640px] object-cover"
                 data-testid="about-image"
               />

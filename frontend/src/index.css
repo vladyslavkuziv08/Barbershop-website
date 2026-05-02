@@ -87,26 +87,42 @@ body {
     mix-blend-mode: multiply;
 }
 
-/* Reveal on scroll */
+/* Reveal on scroll — only animate while not yet visible */
 .reveal {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
-        transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
-    will-change: opacity, transform;
+    transform: translate3d(0, 20px, 0);
+    transition: opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .reveal.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
 }
 
-/* Hero ken-burns */
+/* Hero ken-burns — GPU accelerated, subtle */
 @keyframes kenburns {
-    0% { transform: scale(1.08) translate3d(0, 0, 0); }
-    100% { transform: scale(1.18) translate3d(0, -1.5%, 0); }
+    0% { transform: scale(1.05) translate3d(0, 0, 0); }
+    100% { transform: scale(1.12) translate3d(0, -1%, 0); }
 }
 .ken-burns {
-    animation: kenburns 18s ease-in-out infinite alternate;
+    animation: kenburns 24s ease-in-out infinite alternate;
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .ken-burns,
+    .marquee-track {
+        animation: none !important;
+    }
+    .reveal {
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
 }
 
 /* Thin divider line */
@@ -149,15 +165,24 @@ button:focus-visible {
     transform: translateX(120%);
 }
 
-/* Gallery image hover */
+/* Gallery image hover — transform-only for 60fps */
+.gallery-item {
+    contain: layout paint;
+}
 .gallery-item img {
-    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 600ms ease;
+    transform: translateZ(0);
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: transform;
 }
 .gallery-item:hover img {
-    transform: scale(1.05);
-    filter: brightness(1.05) saturate(1.05);
+    transform: scale(1.04) translateZ(0);
 }
 
-/* Hide scrollbar on mobile marquee */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+/* Testimonials fade-in */
+@keyframes fadein {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.fade-in {
+    animation: fadein 600ms ease both;
+}

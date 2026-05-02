@@ -1,31 +1,37 @@
 const images = [
   {
-    src: "https://images.pexels.com/photos/18301169/pexels-photo-18301169.jpeg",
+    src: "https://images.pexels.com/photos/18301169/pexels-photo-18301169.jpeg?auto=compress&cs=tinysrgb&w=900",
+    srcSm: "https://images.pexels.com/photos/18301169/pexels-photo-18301169.jpeg?auto=compress&cs=tinysrgb&w=500",
     alt: "Close up of a modern men's haircut",
     className: "md:col-span-2 md:row-span-2 aspect-[4/5]",
   },
   {
-    src: "https://images.pexels.com/photos/7697200/pexels-photo-7697200.jpeg",
+    src: "https://images.pexels.com/photos/7697200/pexels-photo-7697200.jpeg?auto=compress&cs=tinysrgb&w=900",
+    srcSm: "https://images.pexels.com/photos/7697200/pexels-photo-7697200.jpeg?auto=compress&cs=tinysrgb&w=500",
     alt: "Barber tools arranged on a counter",
     className: "md:col-span-2 aspect-[4/3]",
   },
   {
-    src: "https://images.unsplash.com/photo-1713217130252-fda457b0e721?crop=entropy&cs=srgb&fm=jpg&q=85",
+    src: "https://images.unsplash.com/photo-1713217130252-fda457b0e721?auto=format&fit=crop&w=600&q=75",
+    srcSm: "https://images.unsplash.com/photo-1713217130252-fda457b0e721?auto=format&fit=crop&w=400&q=70",
     alt: "Men's portrait with tailored haircut",
     className: "md:col-span-1 aspect-[3/4]",
   },
   {
-    src: "https://images.pexels.com/photos/34865582/pexels-photo-34865582.jpeg",
+    src: "https://images.pexels.com/photos/34865582/pexels-photo-34865582.jpeg?auto=compress&cs=tinysrgb&w=600",
+    srcSm: "https://images.pexels.com/photos/34865582/pexels-photo-34865582.jpeg?auto=compress&cs=tinysrgb&w=400",
     alt: "Vintage barbershop interior",
     className: "md:col-span-1 aspect-[3/4]",
   },
   {
-    src: "https://images.pexels.com/photos/5509059/pexels-photo-5509059.jpeg",
+    src: "https://images.pexels.com/photos/5509059/pexels-photo-5509059.jpeg?auto=compress&cs=tinysrgb&w=900",
+    srcSm: "https://images.pexels.com/photos/5509059/pexels-photo-5509059.jpeg?auto=compress&cs=tinysrgb&w=500",
     alt: "Electric trimmer in use close up",
     className: "md:col-span-2 aspect-[4/3]",
   },
   {
-    src: "https://images.unsplash.com/photo-1765501789295-cc0f92e734bc?crop=entropy&cs=srgb&fm=jpg&q=85",
+    src: "https://images.unsplash.com/photo-1765501789295-cc0f92e734bc?auto=format&fit=crop&w=900&q=75",
+    srcSm: "https://images.unsplash.com/photo-1765501789295-cc0f92e734bc?auto=format&fit=crop&w=500&q=70",
     alt: "Silver double edge safety razor on marble",
     className: "md:col-span-2 aspect-[4/3]",
   },
@@ -63,16 +69,18 @@ export default function Gallery() {
             <div
               key={i}
               data-testid={`gallery-item-${i}`}
-              className={`gallery-item relative overflow-hidden reveal ${img.className}`}
-              style={{ transitionDelay: `${i * 70}ms` }}
+              className={`gallery-item relative overflow-hidden bg-[#E5E1D8] ${img.className}`}
             >
               <img
                 src={img.src}
+                srcSet={`${img.srcSm} 500w, ${img.src} 900w`}
+                sizes="(max-width: 768px) 50vw, 25vw"
                 alt={img.alt}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors" />
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
             </div>
           ))}
         </div>

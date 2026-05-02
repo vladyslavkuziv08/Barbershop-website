@@ -22,6 +22,8 @@ export default function Hero() {
           alt="Premium dark barbershop interior in Växjö"
           className="w-full h-full object-cover ken-burns"
           loading="eager"
+          fetchpriority="high"
+          decoding="async"
           data-testid="hero-background-image"
         />
         {/* Dark overlay for readability */}
