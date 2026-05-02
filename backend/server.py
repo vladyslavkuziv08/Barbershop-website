@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -20,51 +20,120 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(title="Lindqvist & Söner API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# ---------- Models ----------
+class Booking(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    name: str
+    phone: str
+    service: str
+    date: str  # ISO date string (YYYY-MM-DD)
+    time: str  # HH:MM
+    notes: Optional[str] = ""
+    status: str = "pending"  # pending | confirmed | cancelled
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
+class BookingCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    phone: str = Field(min_length=4, max_length=40)
+    service: str = Field(min_length=1, max_length=80)
+    date: str
+    time: str
+    notes: Optional[str] = ""
+
+
+class ContactMessage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    email: str
+    message: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class ContactCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: str = Field(min_length=3, max_length=160)
+    message: str = Field(min_length=1, max_length=2000)
+
+
+# ---------- Routes ----------
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Lindqvist & Söner API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.post("/bookings", response_model=Booking)
+async def create_booking(payload: BookingCreate):
+    booking = Booking(**payload.model_dump())
+    doc = booking.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.bookings.insert_one(doc)
+    return booking
+
+
+@api_router.get("/bookings", response_model=List[Booking])
+async def list_bookings():
+    items = await db.bookings.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    for it in items:
+        if isinstance(it.get('created_at'), str):
+            try:
+                it['created_at'] = datetime.fromisoformat(it['created_at'])
+            except ValueError:
+                it['created_at'] = datetime.now(timezone.utc)
+    return items
+
+
+@api_router.get("/bookings/{booking_id}", response_model=Booking)
+async def get_booking(booking_id: str):
+    doc = await db.bookings.find_one({"id": booking_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Booking not found")
+    if isinstance(doc.get('created_at'), str):
+        try:
+            doc['created_at'] = datetime.fromisoformat(doc['created_at'])
+        except ValueError:
+            doc['created_at'] = datetime.now(timezone.utc)
+    return doc
+
+
+@api_router.post("/contact", response_model=ContactMessage)
+async def create_contact(payload: ContactCreate):
+    msg = ContactMessage(**payload.model_dump())
+    doc = msg.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.contacts.insert_one(doc)
+    return msg
+
+
+@api_router.get("/services")
+async def list_services():
+    return {
+        "services": [
+            {"slug": "haircut", "name": "Haircut", "price": "£35", "duration": "45 min",
+             "description": "Tailored consultation, precision cut, wash and finishing style."},
+            {"slug": "beard-trim", "name": "Beard Trim", "price": "£20", "duration": "25 min",
+             "description": "Shaping, line-up and conditioning with warm oils."},
+            {"slug": "full-grooming", "name": "Full Grooming", "price": "£60", "duration": "75 min",
+             "description": "Signature haircut paired with a classic hot towel shave."},
+            {"slug": "hot-towel-shave", "name": "Hot Towel Shave", "price": "£30", "duration": "40 min",
+             "description": "Traditional straight razor shave with warm towels and balms."},
+            {"slug": "hair-beard-combo", "name": "Hair & Beard", "price": "£50", "duration": "60 min",
+             "description": "Haircut combined with beard sculpting and detailing."},
+            {"slug": "kids-cut", "name": "Young Gentlemen", "price": "£25", "duration": "30 min",
+             "description": "Relaxed and attentive cut for boys aged twelve and under."},
+        ]
+    }
+
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -83,6 +152,7 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
