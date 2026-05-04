@@ -16,23 +16,27 @@ Design and build a modern, conversion-optimized premium barbershop website that 
 
 ## Implemented — 2026-02
 - Backend
-  - `POST /api/bookings` — create booking (name, phone, service, date, time, notes)
+  - `POST /api/bookings` — create booking (name, phone, service, **barber_id**, preferred date, optional time, notes); attaches barber_name; **sends notification email via Resend** to vladkuziv08@gmail.com; persists `email_status` + `email_id`; returns 502 if email delivery fails
+  - `GET /api/barbers` / `GET /api/barbers/{id}` — list / fetch the 4 seeded barbers (Erik, Magnus, Johan, Viktor) with portrait, role, bio
   - `GET /api/bookings` / `GET /api/bookings/{id}` — list / fetch
   - `POST /api/contact` — contact message
   - `GET /api/services` — canonical services list
+  - Resend integration: `RESEND_API_KEY` + `SENDER_EMAIL=onboarding@resend.dev` + `NOTIFY_EMAIL=vladkuziv08@gmail.com` in `/app/backend/.env`
 - Frontend landing page (`/`)
   - Sticky navbar with transparent → light transition on scroll, mobile menu
   - Fullscreen hero with provided dark interior image (ken-burns) + dual CTA
   - Animated marquee dark band
-  - Services — editorial list layout (6 services with prices & durations)
-  - About — portrait image + stats (27 years, 6 barbers, 4.9 rating)
-  - Gallery — bento grid of 6 images with hover zoom
-  - Testimonials — dark carousel with 4 quotes + prev/next/dots + autoplay
-  - Booking — name/phone/service select/date (shadcn Calendar + Popover)/time/notes; POSTs to `/api/bookings`; success state
+  - Services — editorial list (6 services with prices & durations)
+  - About — portrait image + stats
+  - Gallery — bento grid of 6 images (responsive `srcset`, GPU-accelerated hover, `contain: layout paint`)
+  - Testimonials — dark carousel with 4 quotes + autoplay
+  - **Barbers section — 4 portrait cards with "Book" buttons that pre-select the barber in the form and scroll to it**
+  - Booking — barber picker · name/phone · service · **Preferred date** (no time slots) · notes · helper text "We will contact you to confirm your appointment time." → POSTs to `/api/bookings` (which emails the shop)
   - Contact — address / hours / phone / email + live Google Maps embed (Växjö, Sweden)
   - Footer — navigation, brand, socials
   - SEO meta tags + semantic HTML + smooth anchor scroll
-- Testing — 8/8 backend pytest, 100% critical frontend flows passing.
+- Performance pass: srcset images, `decoding="async"`, `loading="lazy"`, GPU compositing, hero preload, `prefers-reduced-motion` respected
+- Testing — 11/11 backend pytest, 100% critical frontend flows passing
 
 ## Backlog
 - P1: Wire Services UI to `/api/services` to remove hardcoding.
