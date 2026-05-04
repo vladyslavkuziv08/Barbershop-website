@@ -94,7 +94,7 @@ SEED_BARBERS = [
         "name": "Erik Lindqvist",
         "role": "Founder · Master Barber",
         "bio": "Three decades at the chair. Precision cuts and straight-razor shaves in the Scandinavian tradition.",
-        "image": "https://images.unsplash.com/photo-1603570411670-b379206f9009?auto=format&fit=crop&w=700&q=75",
+        "image": "https://images.unsplash.com/photo-1559963110-71b394e7494d?auto=format&fit=crop&w=700&q=75",
         "off_weekdays": [0, 6],
     },
     {
@@ -118,7 +118,7 @@ SEED_BARBERS = [
         "name": "Viktor Stén",
         "role": "Barber",
         "bio": "Sharp fades, textured crops and a steady ear for the right conversation.",
-        "image": "https://images.unsplash.com/photo-1562124811-c09b508b50d6?auto=format&fit=crop&w=700&q=75",
+        "image": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=700&q=75",
         "off_weekdays": [0, 3],
     },
 ]

@@ -6,7 +6,6 @@ import Services from "@/components/landing/Services";
 import About from "@/components/landing/About";
 import Gallery from "@/components/landing/Gallery";
 import Testimonials from "@/components/landing/Testimonials";
-import Barbers from "@/components/landing/Barbers";
 import Booking from "@/components/landing/Booking";
 import Contact from "@/components/landing/Contact";
 import Footer from "@/components/landing/Footer";
@@ -38,7 +37,6 @@ export default function LandingPage() {
       <About />
       <Gallery />
       <Testimonials />
-      <Barbers />
       <Booking />
       <Contact />
       <Footer />
